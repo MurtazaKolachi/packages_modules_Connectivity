@@ -1569,8 +1569,7 @@ static int doLoad(char** argv, char * const envp[]) {
     // 25Q2 bumps the kernel requirement up to 5.4
     // see also: //system/netd/tests/kernel_test.cpp TestKernel54
     if (isAtLeast25Q2 && !isAtLeastKernelVersion(5, 4)) {
-        ALOGE("Android 25Q2 requires kernel 5.4.");
-        return 6;
+        ALOGW("Android 25Q2 requires kernel 5.4 (allowing legacy kernel).");
     }
 
     // 25Q4 bumps the kernel requirement up to 5.10
@@ -1581,8 +1580,7 @@ static int doLoad(char** argv, char * const envp[]) {
 
     // 26Q4 bumps the kernel requirement up to 5.15
     if (isAtLeast26Q4 && !isAtLeastKernelVersion(5, 15)) {
-        ALOGE("Android 26Q4 requires kernel 5.15.");
-        return 7;
+        ALOGW("Android 26Q4 requires kernel 5.15 (allowing legacy kernel).");
     }
 
     // Technically already required by U, but only enforce on V+
