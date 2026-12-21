@@ -34,6 +34,9 @@ using bpf::RingbufEventPoller;
 
 // static
 LocalNetEventHandler::LocalNetEventRingbuf *LocalNetEventHandler::GetRingbuf() {
+    if (!bpf::isAtLeastKernelVersion(5, 8)) {
+        return nullptr;
+    }
     static LocalNetEventRingbuf *const sRingbuf =
         []() -> LocalNetEventRingbuf * {
         auto rb = std::make_unique<LocalNetEventRingbuf>(
@@ -45,9 +48,13 @@ LocalNetEventHandler::LocalNetEventRingbuf *LocalNetEventHandler::GetRingbuf() {
 
 // static
 std::vector<uint32_t> LocalNetEventHandler::ConsumeAll() {
+    auto *rb = GetRingbuf();
+    if (!rb) {
+        return {};
+    }
     std::vector<uint32_t> uids_pids;
     base::Result<int> ret =
-        GetRingbuf()->ConsumeAll([&](const LocalNetNoteOp &event) {
+        rb->ConsumeAll([&](const LocalNetNoteOp &event) {
             uids_pids.push_back(event.uid);
             uids_pids.push_back(event.pid);
         });
