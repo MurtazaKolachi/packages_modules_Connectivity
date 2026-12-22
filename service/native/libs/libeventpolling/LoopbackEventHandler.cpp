@@ -51,6 +51,9 @@ uint32_t convertLoopbackResult(uint32_t result) {
 // static
 bpf::RingbufEventPoller<LoopbackAccessEvent> *
 LoopbackEventHandler::GetPoller() {
+    if (!bpf::isAtLeastKernelVersion(5, 8)) {
+        return nullptr;
+    }
     static bpf::RingbufEventPoller<LoopbackAccessEvent> *const sPoller =
         []() -> bpf::RingbufEventPoller<LoopbackAccessEvent> * {
         auto rb = std::make_unique<BpfRingbuf<LoopbackAccessEvent>>(
